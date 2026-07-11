@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analytix — FIFA World Cup 2026 Predict & Win</title>
+<style>
+  :root{
+    --night: #16233D;
+    --panel: #1D2C4C;
+    --panel-2: #24365C;
+    --line: #33477A;
+    --gold: #E8B84B;
+    --gold-2: #C99633;
+    --turf: #2FA766;
+    --turf-2: #1B5E3C;
+    --chalk: #F4F1E9;
+    --slate: #8A96AE;
+    --red: #D9534F;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{
+    background:var(--night);
+    color:var(--chalk);
+    font-family:-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  .display{
+    font-family:"Arial Black","Helvetica Neue",Arial,sans-serif;
+    text-transform:uppercase;
+    letter-spacing:0.02em;
+    font-weight:900;
+  }
+  .mono{
+    font-family:"JetBrains Mono","SFMono-Regular",Consolas,"Courier New",monospace;
+  }
+  .eyebrow{
+    font-size:12px;
+    letter-spacing:0.28em;
+    text-transform:uppercase;
+    color:var(--gold);
+    font-weight:700;
+  }
+  .screen{
+    display:none;
+    min-height:100vh;
+    width:100%;
+    animation: fadeIn .5s ease;
+  }
+  .screen.active{ display:flex; flex-direction:column; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+
+  /* ---------- STADIUM BACKDROP (fixed, sits behind every screen) ---------- */
+  #stadium-bg{
+    position:fixed; inset:0; width:100%; height:100%;
+    z-index:-1; pointer-events:none;
+  }
+  #stadium-bg svg{ width:100%; height:100%; display:block; }
+
+  /* ---------- INTRO ---------- */
+  #intro{
+    position:relative;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:24px;
+    background: radial-gradient(ellipse 120% 60% at 50% -10%, rgba(232,184,75,0.14), transparent 60%);
+    overflow:hidden;
+  }
+  .floodlights{
+    position:absolute; inset:0; pointer-events:none;
+  }
+  .beam{
+    position:absolute; top:-40%; left:50%; width:2px; height:180%;
+    background:linear-gradient(to bottom, rgba(232,184,75,0.16), transparent 70%);
+    transform-origin:top center;
+    animation:sweep 9s ease-in-out infinite;
+  }
+  .beam.b2{ animation-delay:-3s; background:linear-gradient(to bottom, rgba(47,167,102,0.10), transparent 70%);}
+  .beam.b3{ animation-delay:-6s; }
+  @keyframes sweep{
+    0%{ transform:translateX(-50%) rotate(-38deg); }
+    50%{ transform:translateX(-50%) rotate(38deg); }
+    100%{ transform:translateX(-50%) rotate(-38deg); }
+  }
+  .intro-inner{ position:relative; z-index:2; max-width:640px; }
+  .badge2026{
+    display:inline-flex; gap:6px; margin-bottom:22px;
+  }
+  .badge2026 span{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:44px; height:56px; background:var(--panel);
+    border:1px solid var(--line); border-radius:6px;
+    font-family:"JetBrains Mono",Consolas,monospace;
+    font-size:28px; font-weight:700; color:var(--gold);
+    box-shadow: inset 0 -2px 0 rgba(0,0,0,0.4);
+  }
+  #intro h1{
+    font-size:clamp(38px,7vw,64px);
+    line-height:0.98;
+    color:var(--chalk);
+  }
+  #intro h1 em{ color:var(--gold); font-style:normal; }
+  .intro-sub{
+    margin-top:14px; color:var(--slate); font-size:15px; line-height:1.6;
+    max-width:480px; margin-left:auto; margin-right:auto;
+  }
+  .prize-row{
+    display:flex; gap:10px; justify-content:center; flex-wrap:wrap;
+    margin:26px 0 8px;
+  }
+  .prize-chip{
+    border:1px solid var(--line); background:var(--panel);
+    padding:8px 14px; border-radius:100px; font-size:12px;
+    color:var(--chalk); display:flex; align-items:center; gap:8px;
+  }
+  .prize-chip b{ color:var(--gold); font-family:"JetBrains Mono",monospace; }
+  .team-stats{ display:flex; gap:14px; justify-content:center; margin:8px 0 4px; flex-wrap:wrap; }
+  .team-stat{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:14px 12px 12px; text-align:center; width:96px;
+  }
+  .team-stat .crest{ width:48px; height:48px; margin:0 auto 8px; }
+  .team-stat .ts-name{ font-size:10.5px; color:var(--slate); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:4px; }
+  .team-stat .ts-count{ font-family:"JetBrains Mono",monospace; font-size:17px; color:var(--gold); font-weight:700; }
+  .countdown{ margin:30px 0 6px; }
+  .countdown-label{ font-size:11px; letter-spacing:0.2em; color:var(--slate); text-transform:uppercase; margin-bottom:10px;}
+  .clock{ display:flex; gap:10px; justify-content:center; }
+  .clock .unit{
+    background:var(--panel); border:1px solid var(--line); border-radius:8px;
+    padding:12px 14px; min-width:64px;
+  }
+  .clock .unit .num{ font-family:"JetBrains Mono",monospace; font-size:26px; font-weight:700; color:var(--chalk); }
+  .clock .unit .lab{ font-size:10px; color:var(--slate); letter-spacing:0.14em; text-transform:uppercase; margin-top:2px;}
+  .tz-note{ font-size:11.5px; color:var(--slate); margin-top:12px; }
+  .cta{
+    appearance:none; border:none; cursor:pointer;
+    background:linear-gradient(180deg, var(--gold), var(--gold-2));
+    color:#1A1200; font-weight:800; letter-spacing:0.04em;
+    text-transform:uppercase; font-size:14px;
+    padding:16px 34px; border-radius:8px; margin-top:30px;
+    box-shadow:0 8px 24px rgba(232,184,75,0.25);
+    transition:transform .15s ease;
+  }
+  .cta:hover{ transform:translateY(-2px); }
+  .cta.ghost{
+    background:transparent; color:var(--chalk); border:1px solid var(--line);
+    box-shadow:none;
+  }
+  .cta:disabled{ opacity:0.4; cursor:not-allowed; transform:none; }
+  .brand-word{
+    font-size:13px; letter-spacing:0.4em; color:var(--gold);
+    font-weight:800; margin-bottom:14px;
+  }
+  .stats-total{ font-size:13px; color:var(--slate); margin:22px 0 14px; text-align:center; }
+  .stats-total b{ font-family:"JetBrains Mono",monospace; font-size:22px; color:var(--chalk); font-weight:700; margin-right:6px; }
+  .demo-note{ font-size:11.5px; color:var(--slate); margin:-16px 0 22px; }
+
+  /* ---------- SHARED APP CHROME ---------- */
+  .appwrap{ max-width:640px; width:100%; margin:0 auto; padding:20px 20px 60px; flex:1; }
+  .topbar{ display:flex; align-items:center; justify-content:space-between; padding:18px 0 8px; }
+  .topbar .logo{ font-size:13px; font-weight:800; letter-spacing:0.06em; }
+  .topbar .logo b{ color:var(--gold); }
+  .progress{ display:flex; gap:5px; margin:14px 0 28px; }
+  .progress i{ flex:1; height:3px; border-radius:2px; background:var(--line); }
+  .progress i.done{ background:var(--gold); }
+  .step-label{ font-size:11px; color:var(--slate); text-transform:uppercase; letter-spacing:0.16em; margin-bottom:6px; }
+  .back-link{
+    background:var(--panel); border:1px solid var(--line); color:var(--chalk); font-size:12.5px; font-weight:700; cursor:pointer;
+    display:inline-flex; align-items:center; gap:6px; margin-bottom:16px; padding:9px 16px; border-radius:100px;
+  }
+  .back-link:hover{ border-color:var(--gold); color:var(--gold); }
+  h2.title{ font-size:26px; margin-bottom:6px; }
+  .subtext{ color:var(--slate); font-size:14px; line-height:1.6; margin-bottom:26px; }
+
+  /* ---------- FORM ---------- */
+  .field{ margin-bottom:16px; }
+  .field label{ display:block; font-size:12px; color:var(--slate); margin-bottom:7px; text-transform:uppercase; letter-spacing:0.08em; }
+  .field input, .field select{
+    width:100%; background:var(--panel); border:1px solid var(--line);
+    color:var(--chalk); padding:13px 14px; border-radius:8px; font-size:14.5px;
+    outline:none;
+  }
+  .field input:focus, .field select:focus{ border-color:var(--gold); }
+  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .field.small select{ width:100%; }
+  .phone-row{ display:grid; grid-template-columns:100px 1fr; gap:10px; }
+  .foot-actions{ display:flex; gap:12px; margin-top:8px; align-items:center; }
+  .link-btn{ background:none; border:none; color:var(--slate); font-size:13px; cursor:pointer; text-decoration:underline; }
+
+  /* ---------- OTP ---------- */
+  .otp-row{ display:flex; gap:10px; margin:22px 0 10px; }
+  .otp-row input{
+    width:52px; height:60px; text-align:center; font-size:24px;
+    background:var(--panel); border:1px solid var(--line); border-radius:8px;
+    color:var(--chalk); font-family:"JetBrains Mono",monospace; outline:none;
+  }
+  .otp-row input:focus{ border-color:var(--gold); }
+  .otp-meta{ font-size:13px; color:var(--slate); }
+  .otp-meta b{ color:var(--chalk); }
+  .otp-note{
+    margin-top:24px; padding:14px 16px; background:var(--panel); border:1px solid var(--line);
+    border-radius:8px; font-size:12.5px; color:var(--slate); line-height:1.6;
+  }
+
+  /* ---------- TEAM CARDS ---------- */
+  .team-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:26px; }
+  .team-card{
+    background:var(--panel); border:1.5px solid var(--line); border-radius:12px;
+    padding:18px 14px; text-align:center; cursor:pointer; position:relative;
+    transition:border-color .15s ease, transform .15s ease;
+  }
+  .team-card:hover{ transform:translateY(-2px); }
+  .team-card.selected{ border-color:var(--gold); background:var(--panel-2); }
+  .team-card.selected::after{
+    content:"✓ SELECTED"; position:absolute; top:8px; right:10px;
+    font-size:9px; color:var(--gold); letter-spacing:0.1em; font-weight:800;
+  }
+  .crest{
+    width:68px; height:68px; border-radius:50%; margin:0 auto 10px;
+    border:2px solid rgba(255,255,255,0.18);
+    box-shadow:0 4px 10px rgba(0,0,0,0.25);
+  }
+  .flag-fra{ background:linear-gradient(90deg, #0055A4 33.33%, #FFFFFF 33.33% 66.66%, #EF4135 66.66%); }
+  .flag-esp{ background:linear-gradient(180deg, #AA151B 25%, #F1BF00 25% 75%, #AA151B 75%); }
+  .flag-eng{
+    background-color:#FFFFFF;
+    background-image:
+      linear-gradient(to right, transparent 40%, #CE1124 40% 60%, transparent 60%),
+      linear-gradient(to bottom, transparent 40%, #CE1124 40% 60%, transparent 60%);
+  }
+  .flag-arg{ background:linear-gradient(180deg, #74ACDF 33%, #FFFFFF 33% 66%, #74ACDF 66%); }
+  .team-name{ font-size:14px; font-weight:700; }
+  .team-tag{ font-size:10.5px; color:var(--turf); text-transform:uppercase; letter-spacing:0.1em; margin-top:4px; }
+  .team-tag.tbd{ color:var(--gold); }
+
+  /* ---------- SCOREBOARD ---------- */
+  .scoreboard{
+    display:flex; align-items:center; justify-content:center; gap:22px;
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:26px 18px; margin-bottom:26px;
+  }
+  .score-side{ text-align:center; flex:1; }
+  .score-side .who{ font-size:12px; color:var(--slate); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:10px; min-height:16px;}
+  .flip-digit{
+    background:#0D1524; border:1px solid var(--line); border-radius:10px;
+    width:74px; margin:0 auto; overflow:hidden;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,0.5);
+  }
+  .flip-digit .num{
+    font-family:"JetBrains Mono",monospace; font-size:40px; font-weight:700;
+    color:var(--chalk); text-align:center; padding:10px 0;
+    border-bottom:1px solid rgba(0,0,0,0.5);
+    transition:transform .18s ease;
+  }
+  .flip-digit.mine .num{ color:var(--gold); }
+  .flip-digit .num.bump{ animation:flip .22s ease; }
+  @keyframes flip{ 0%{ transform:scaleY(0.3); opacity:0.4; } 100%{ transform:scaleY(1); opacity:1; } }
+  .stepper{ display:flex; justify-content:center; gap:8px; margin-top:10px; }
+  .stepper button{
+    width:34px; height:34px; border-radius:8px; border:1px solid var(--line);
+    background:var(--panel-2); color:var(--chalk); font-size:16px; cursor:pointer;
+  }
+  .stepper button:active{ background:var(--gold); color:#1A1200; }
+  .vs{ font-family:"JetBrains Mono",monospace; color:var(--slate); font-size:13px; padding-top:20px;}
+
+  /* ---------- GOLDEN BOOT LIST ---------- */
+  .player-list{ display:flex; flex-direction:column; gap:10px; margin-bottom:20px; }
+  .player-card{
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--panel); border:1.5px solid var(--line); border-radius:10px;
+    padding:13px 16px; cursor:pointer; transition:border-color .15s ease;
+  }
+  .player-card.selected{ border-color:var(--gold); background:var(--panel-2); }
+  .player-left{ display:flex; align-items:center; gap:12px; }
+  .player-flag{
+    width:34px; height:34px; border-radius:50%; display:flex; align-items:center;
+    justify-content:center; font-size:11px; font-weight:800; color:#fff;
+  }
+  .player-name{ font-size:14px; font-weight:700; }
+  .player-country{ font-size:11.5px; color:var(--slate); }
+  .player-goals{ font-family:"JetBrains Mono",monospace; color:var(--gold); font-size:13px; }
+  .other-field{ margin-top:6px; }
+
+  /* ---------- REVIEW / TICKET ---------- */
+  .ticket{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:0; margin-bottom:24px; overflow:hidden;
+  }
+  .ticket-head{
+    background:linear-gradient(90deg, var(--turf-2), var(--turf));
+    padding:16px 20px; display:flex; justify-content:space-between; align-items:center;
+  }
+  .ticket-head .t1{ font-size:13px; font-weight:800; letter-spacing:0.04em; text-transform:uppercase; }
+  .ticket-head .t2{ font-family:"JetBrains Mono",monospace; font-size:12px; opacity:0.85; }
+  .ticket-body{ padding:20px; }
+  .ticket-row{
+    display:flex; justify-content:space-between; padding:11px 0;
+    border-bottom:1px dashed var(--line); font-size:13.5px;
+  }
+  .ticket-row:last-child{ border-bottom:none; }
+  .ticket-row .k{ color:var(--slate); }
+  .ticket-row .v{ font-weight:700; text-align:right; }
+  .perf{
+    height:14px; position:relative;
+    background:
+      radial-gradient(circle at 0 50%, var(--night) 7px, transparent 7px),
+      radial-gradient(circle at 100% 50%, var(--night) 7px, transparent 7px);
+  }
+
+  /* ---------- SUCCESS ---------- */
+  #success{ align-items:center; justify-content:center; text-align:center; padding:24px; }
+  .check{
+    width:70px; height:70px; border-radius:50%; background:var(--turf);
+    display:flex; align-items:center; justify-content:center; margin:0 auto 22px;
+    font-size:34px; box-shadow:0 0 0 8px rgba(47,167,102,0.12);
+  }
+  .entry-id{
+    font-family:"JetBrains Mono",monospace; font-size:22px; color:var(--gold);
+    letter-spacing:0.08em; margin:10px 0 4px;
+  }
+
+  /* ---------- TERMS MODAL ---------- */
+  .modal-overlay{
+    display:none; position:fixed; inset:0; background:rgba(6,10,20,0.78);
+    z-index:50; align-items:center; justify-content:center; padding:20px;
+  }
+  .modal-overlay.active{ display:flex; }
+  .modal-box{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    max-width:480px; width:100%; max-height:80vh; overflow-y:auto; padding:22px;
+  }
+  .modal-head{ display:flex; justify-content:space-between; align-items:flex-start; }
+  .modal-close{ background:none; border:none; color:var(--slate); font-size:18px; cursor:pointer; }
+  .modal-body p{ font-size:13px; color:var(--slate); line-height:1.7; margin-bottom:12px; }
+  .modal-body b{ color:var(--chalk); }
+  .terms-check{ font-size:13px; color:var(--slate); margin:4px 0 18px; }
+  .terms-check label{ display:flex; align-items:flex-start; gap:9px; }
+  .terms-check input{ width:16px; height:16px; margin-top:2px; flex-shrink:0; }
+  .terms-check .link-btn{ padding:0; font-size:13px; }
+
+  @media(max-width:480px){
+    .row2{ grid-template-columns:1fr; }
+    .team-grid{ grid-template-columns:1fr 1fr; }
+    .flip-digit .num{ font-size:32px; }
+    .clock .unit{ min-width:52px; padding:10px 8px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Fixed stadium backdrop, visible behind every screen -->
+<div id="stadium-bg" aria-hidden="true">
+  <svg viewBox="0 0 1200 800" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#22335C"/>
+        <stop offset="55%" stop-color="#1B2A4D"/>
+        <stop offset="100%" stop-color="#16233D"/>
+      </linearGradient>
+      <linearGradient id="pitch" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#1F5A3C"/>
+        <stop offset="100%" stop-color="#2C7A4E"/>
+      </linearGradient>
+      <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#F2C468" stop-opacity="0.75"/>
+        <stop offset="55%" stop-color="#E8B84B" stop-opacity="0.28"/>
+        <stop offset="100%" stop-color="#E8B84B" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+
+    <rect width="1200" height="800" fill="url(#sky)"/>
+
+    <!-- far stand tier -->
+    <path d="M0,300 C60,255 140,320 200,285 C260,250 340,320 400,285 C460,250 540,320 600,285 C660,250 740,320 800,285 C860,250 940,320 1000,285 C1060,250 1140,320 1200,285 L1200,420 L0,420 Z" fill="#2C3F6E"/>
+    <!-- near stand tier -->
+    <path d="M0,360 C70,320 150,390 220,350 C290,310 370,390 440,350 C510,310 590,390 660,350 C730,310 810,390 880,350 C950,310 1030,390 1100,350 C1150,325 1180,360 1200,350 L1200,470 L0,470 Z" fill="#3D5590"/>
+
+    <!-- floodlight towers -->
+    <g>
+      <rect x="137" y="150" width="8" height="270" fill="#5B6FA0"/>
+      <rect x="118" y="128" width="46" height="18" rx="2" fill="#5B6FA0"/>
+      <ellipse cx="141" cy="130" rx="200" ry="200" fill="url(#glow)"/>
+    </g>
+    <g>
+      <rect x="417" y="150" width="8" height="270" fill="#5B6FA0"/>
+      <rect x="398" y="128" width="46" height="18" rx="2" fill="#5B6FA0"/>
+      <ellipse cx="421" cy="130" rx="180" ry="180" fill="url(#glow)" opacity="0.85"/>
+    </g>
+    <g>
+      <rect x="777" y="150" width="8" height="270" fill="#5B6FA0"/>
+      <rect x="758" y="128" width="46" height="18" rx="2" fill="#5B6FA0"/>
+      <ellipse cx="781" cy="130" rx="180" ry="180" fill="url(#glow)" opacity="0.85"/>
+    </g>
+    <g>
+      <rect x="1057" y="150" width="8" height="270" fill="#5B6FA0"/>
+      <rect x="1038" y="128" width="46" height="18" rx="2" fill="#5B6FA0"/>
+      <ellipse cx="1061" cy="130" rx="200" ry="200" fill="url(#glow)"/>
+    </g>
+
+    <!-- pitch -->
+    <rect x="0" y="470" width="1200" height="330" fill="url(#pitch)"/>
+    <rect x="0" y="470" width="1200" height="60" fill="#3D5590" opacity="0.4"/>
+    <line x1="0" y1="635" x2="1200" y2="635" stroke="#F4F1E9" stroke-opacity="0.30" stroke-width="3"/>
+    <ellipse cx="600" cy="635" rx="95" ry="60" fill="none" stroke="#F4F1E9" stroke-opacity="0.30" stroke-width="3"/>
+    <circle cx="600" cy="635" r="4" fill="#F4F1E9" fill-opacity="0.35"/>
+  </svg>
+</div>
+
+<!-- ============ INTRO ============ -->
+<section id="intro" class="screen active">
+  <div class="floodlights">
+    <div class="beam b1"></div>
+    <div class="beam b2"></div>
+    <div class="beam b3"></div>
+  </div>
+  <div class="intro-inner">
+    <div class="badge2026">
+      <span>2</span><span>0</span><span>2</span><span>6</span>
+    </div>
+    <div class="brand-word">ANALYTIX</div>
+    <h1 class="display">FIFA World Cup 2026<br><em>Predict &amp; Win</em></h1>
+    <p class="intro-sub">The Analytix Group World Cup Challenge. One entry per employee. Three trophies up for grabs — call the Final, call the Golden Boot, call the Bronze Medal Match.</p>
+
+    <div class="stats-total"><b id="stat-total">182</b>predictions submitted so far</div>
+
+    <div class="team-stats">
+      <div class="team-stat"><div class="crest flag-fra" title="France"></div><div class="ts-name">France</div><div class="ts-count">58</div></div>
+      <div class="team-stat"><div class="crest flag-esp" title="Spain"></div><div class="ts-name">Spain</div><div class="ts-count">41</div></div>
+      <div class="team-stat"><div class="crest flag-eng" title="England"></div><div class="ts-name">England</div><div class="ts-count">47</div></div>
+      <div class="team-stat"><div class="crest flag-arg" title="Argentina"></div><div class="ts-name">Argentina</div><div class="ts-count">36</div></div>
+    </div>
+
+    <div class="prize-row">
+      <div class="prize-chip"><b>$100</b> Final scoreline</div>
+      <div class="prize-chip"><b>$50</b> Golden Boot · split if tied</div>
+      <div class="prize-chip"><b>$50</b> Bronze medal match</div>
+    </div>
+
+    <div class="countdown">
+      <div class="countdown-label">Entries open once the quarterfinals finish</div>
+      <div class="clock">
+        <div class="unit"><div class="num" id="cd-d">--</div><div class="lab">Days</div></div>
+        <div class="unit"><div class="num" id="cd-h">--</div><div class="lab">Hrs</div></div>
+        <div class="unit"><div class="num" id="cd-m">--</div><div class="lab">Min</div></div>
+        <div class="unit"><div class="num" id="cd-s">--</div><div class="lab">Sec</div></div>
+      </div>
+      <div class="tz-note">Entries close at Semifinal 1 kickoff — Tue 14 Jul, 11:00 PM UAE · 10:00 PM Saudi · 12:30 AM IST (Wed)</div>
+    </div>
+
+    <button class="cta" onclick="goTo('register')">Enter the Draw →</button>
+    <div style="margin-top:16px;">
+      <button class="link-btn" onclick="toggleTerms(true)">Terms &amp; Conditions</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REGISTER ============ -->
+<section id="register" class="screen">
+  <div class="appwrap">
+    <div class="topbar"><div class="logo">ANALYTIX <b>PREDICT &amp; WIN</b></div><div class="mono" style="font-size:11px;color:var(--slate)">STEP 1 / 6</div></div>
+    <div class="progress">
+      <i class="done"></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+    <div class="step-label">Registration</div>
+    <h2 class="title display">Who's Playing?</h2>
+    <p class="subtext">Every employee gets one entry. We'll verify your email before your prediction is locked in — so nobody can enter on your behalf.</p>
+
+    <div class="field">
+      <label>Full name</label>
+      <input type="text" id="f-name" placeholder="As per company records">
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label>Work email</label>
+        <input type="email" id="f-email" placeholder="you@analytix.org">
+      </div>
+      <div class="field">
+        <label>Mobile number</label>
+        <div class="phone-row">
+          <select id="f-code">
+            <option>+971</option>
+            <option>+966</option>
+            <option>+974</option>
+            <option>+91</option>
+          </select>
+          <input type="tel" id="f-mobile" placeholder="50 123 4567">
+        </div>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label>Country / office</label>
+        <select id="f-country">
+          <option>UAE — Dubai</option>
+          <option>Saudi Arabia — Riyadh</option>
+          <option>Saudi Arabia — Jeddah</option>
+          <option>Saudi Arabia — Dammam</option>
+          <option>India — Kerala</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Department</label>
+        <select id="f-dept">
+          <option>Digital Marketing</option>
+          <option>Odoo / ERP</option>
+          <option>IT &amp; Cybersecurity</option>
+          <option>Data Analytics</option>
+          <option>Design</option>
+          <option>Pre-Sales / Sales</option>
+          <option>HR</option>
+          <option>Finance / Accounts</option>
+          <option>Other</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="cta" style="width:100%" onclick="sendOtp()">Send Verification Code →</button>
+  </div>
+</section>
+
+<!-- ============ VERIFY (OTP) ============ -->
+<section id="verify" class="screen">
+  <div class="appwrap">
+    <div class="topbar"><div class="logo">ANALYTIX <b>PREDICT &amp; WIN</b></div><div class="mono" style="font-size:11px;color:var(--slate)">STEP 2 / 6</div></div>
+    <div class="progress"><i class="done"></i><i class="done"></i><i></i><i></i><i></i><i></i></div>
+    <div class="step-label">Verify it's you</div>
+    <h2 class="title display">Enter the Code</h2>
+    <p class="subtext otp-meta">We've sent a 6-digit code to <b id="verify-email">you@analytix.org</b>. This confirms the entry belongs to you — one verified entry per person.</p>
+
+    <div class="otp-row" id="otp-row">
+      <input maxlength="1" class="mono otp-box" inputmode="numeric" pattern="[0-9]*">
+      <input maxlength="1" class="mono otp-box" inputmode="numeric" pattern="[0-9]*">
+      <input maxlength="1" class="mono otp-box" inputmode="numeric" pattern="[0-9]*">
+      <input maxlength="1" class="mono otp-box" inputmode="numeric" pattern="[0-9]*">
+      <input maxlength="1" class="mono otp-box" inputmode="numeric" pattern="[0-9]*">
+      <input maxlength="1" class="mono otp-box" inputmode="numeric" pattern="[0-9]*">
+    </div>
+    <button class="link-btn" onclick="alert('Demo only — in the live app this resends via Supabase Auth email OTP.')">Resend code</button>
+
+    <button class="cta" style="width:100%; margin-top:20px;" onclick="goTo('predictFinal')">Verify &amp; Continue →</button>
+
+    <div class="otp-note">In the live build, this code is issued and checked by Supabase Auth (already powering the Analytix Work CRM) — no separate OTP service to build or maintain, and the entry record is only created after the code matches.</div>
+  </div>
+</section>
+
+<!-- ============ PREDICT: FINAL ============ -->
+<section id="predictFinal" class="screen">
+  <div class="appwrap">
+    <div class="topbar"><div class="logo">ANALYTIX <b>PREDICT &amp; WIN</b></div><div class="mono" style="font-size:11px;color:var(--slate)">STEP 3 / 6</div></div>
+    <div class="progress"><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i><i></i></div>
+    <button class="back-link" onclick="goTo('verify')">← Back</button>
+    <div class="step-label">Round 1 of 3 — Trophy 1</div>
+    <h2 class="title display">Call the Final</h2>
+    <p class="subtext">Sun 19 Jul, MetLife Stadium NJ. Pick who lifts the trophy, then set the exact scoreline. Closest score wins the tiebreak.</p>
+
+    <div class="team-grid" id="final-teams">
+      <div class="team-card" data-team="FRA" onclick="pickTeam('predictFinal','FRA',this)">
+        <div class="crest flag-fra" title="France"></div>
+        <div class="team-name">France</div>
+        <div class="team-tag">Demo team</div>
+      </div>
+      <div class="team-card" data-team="ESP" onclick="pickTeam('predictFinal','ESP',this)">
+        <div class="crest flag-esp" title="Spain"></div>
+        <div class="team-name">Spain</div>
+        <div class="team-tag">Demo team</div>
+      </div>
+      <div class="team-card" data-team="ENG" onclick="pickTeam('predictFinal','ENG',this)">
+        <div class="crest flag-eng" title="England"></div>
+        <div class="team-name">England</div>
+        <div class="team-tag">Demo team</div>
+      </div>
+      <div class="team-card" data-team="ARG" onclick="pickTeam('predictFinal','ARG',this)">
+        <div class="crest flag-arg" title="Argentina"></div>
+        <div class="team-name">Argentina</div>
+        <div class="team-tag">Demo team</div>
+      </div>
+    </div>
+    <p class="demo-note">Demo teams shown — this grid auto-fills with the real 4 semifinalists once the quarterfinals finish.</p>
+
+    <div class="scoreboard">
+      <div class="score-side">
+        <div class="who" id="final-nameA">Your Pick</div>
+        <div class="flip-digit mine"><div class="num" id="final-scoreA">0</div></div>
+        <div class="stepper">
+          <button onclick="step('final-scoreA',-1)">−</button>
+          <button onclick="step('final-scoreA',1)">+</button>
+        </div>
+      </div>
+      <div class="vs">VS</div>
+      <div class="score-side">
+        <div class="who" id="final-nameB">Opponent</div>
+        <div class="flip-digit opp"><div class="num" id="final-scoreB">0</div></div>
+        <div class="stepper">
+          <button onclick="step('final-scoreB',-1)">−</button>
+          <button onclick="step('final-scoreB',1)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="cta" style="width:100%" onclick="goFinalNext()">Continue to Golden Boot →</button>
+  </div>
+</section>
+
+<!-- ============ PREDICT: GOLDEN BOOT ============ -->
+<section id="predictBoot" class="screen">
+  <div class="appwrap">
+    <div class="topbar"><div class="logo">ANALYTIX <b>PREDICT &amp; WIN</b></div><div class="mono" style="font-size:11px;color:var(--slate)">STEP 4 / 6</div></div>
+    <div class="progress"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i></div>
+    <button class="back-link" onclick="goTo('predictFinal')">← Back</button>
+    <div class="step-label">Round 2 of 3 — Trophy 2</div>
+    <h2 class="title display">Golden Boot</h2>
+    <p class="subtext">Current standings through the quarterfinals. Pick who finishes as top scorer.</p>
+
+    <div class="player-list" id="boot-list">
+      <div class="player-card" onclick="pickPlayer(this,'Mbappé')">
+        <div class="player-left"><div class="player-flag" style="background:#0F2A6B">FRA</div><div><div class="player-name">Kylian Mbappé</div><div class="player-country">France</div></div></div>
+        <div class="player-goals">8 GOALS</div>
+      </div>
+      <div class="player-card" onclick="pickPlayer(this,'Messi')">
+        <div class="player-left"><div class="player-flag" style="background:#75AADB">ARG</div><div><div class="player-name">Lionel Messi</div><div class="player-country">Argentina</div></div></div>
+        <div class="player-goals">8 GOALS</div>
+      </div>
+      <div class="player-card" onclick="pickPlayer(this,'Haaland')">
+        <div class="player-left"><div class="player-flag" style="background:#BA0C2F">NOR</div><div><div class="player-name">Erling Haaland</div><div class="player-country">Norway</div></div></div>
+        <div class="player-goals">7 GOALS</div>
+      </div>
+      <div class="player-card" onclick="pickPlayer(this,'Kane')">
+        <div class="player-left"><div class="player-flag" style="background:#CE1124">ENG</div><div><div class="player-name">Harry Kane</div><div class="player-country">England</div></div></div>
+        <div class="player-goals">6 GOALS</div>
+      </div>
+      <div class="player-card" onclick="pickPlayer(this,'Dembélé')">
+        <div class="player-left"><div class="player-flag" style="background:#0F2A6B">FRA</div><div><div class="player-name">Ousmane Dembélé</div><div class="player-country">France</div></div></div>
+        <div class="player-goals">4 GOALS</div>
+      </div>
+      <div class="player-card" onclick="pickPlayer(this,'Oyarzabal')">
+        <div class="player-left"><div class="player-flag" style="background:#C8102E">ESP</div><div><div class="player-name">Mikel Oyarzabal</div><div class="player-country">Spain</div></div></div>
+        <div class="player-goals">4 GOALS</div>
+      </div>
+    </div>
+    <div class="field other-field">
+      <label>Backing a dark horse instead?</label>
+      <input type="text" id="boot-other" placeholder="Type a player name">
+    </div>
+
+    <button class="cta" style="width:100%" onclick="goTo('predictBronze')">Continue to Bronze Match →</button>
+  </div>
+</section>
+
+<!-- ============ PREDICT: BRONZE ============ -->
+<section id="predictBronze" class="screen">
+  <div class="appwrap">
+    <div class="topbar"><div class="logo">ANALYTIX <b>PREDICT &amp; WIN</b></div><div class="mono" style="font-size:11px;color:var(--slate)">STEP 5 / 6</div></div>
+    <div class="progress"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i></div>
+    <button class="back-link" onclick="goTo('predictBoot')">← Back</button>
+    <div class="step-label">Round 3 of 3 — Trophy 3</div>
+    <h2 class="title display">The Bronze Medal Match</h2>
+    <p class="subtext">Sat 18 Jul, Miami. The two semifinal losers play for third place. Pick the winner.</p>
+
+    <div class="team-grid" id="bronze-teams">
+      <div class="team-card" data-team="ENG" onclick="pickTeam('predictBronze','ENG',this)">
+        <div class="crest flag-eng" title="England"></div>
+        <div class="team-name">England</div>
+        <div class="team-tag">Demo team</div>
+      </div>
+      <div class="team-card" data-team="ARG" onclick="pickTeam('predictBronze','ARG',this)">
+        <div class="crest flag-arg" title="Argentina"></div>
+        <div class="team-name">Argentina</div>
+        <div class="team-tag">Demo team</div>
+      </div>
+    </div>
+    <p class="demo-note">Demo teams shown — this updates to the two actual semifinal losers once both semifinals are played.</p>
+
+    <button class="cta" style="width:100%" onclick="fillReview(); goTo('review')">Review My Slip →</button>
+  </div>
+</section>
+
+<!-- ============ REVIEW ============ -->
+<section id="review" class="screen">
+  <div class="appwrap">
+    <div class="topbar"><div class="logo">ANALYTIX <b>PREDICT &amp; WIN</b></div><div class="mono" style="font-size:11px;color:var(--slate)">STEP 6 / 6</div></div>
+    <div class="progress"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></div>
+    <button class="back-link" onclick="goTo('predictBronze')">← Back</button>
+    <div class="step-label">Final review</div>
+    <h2 class="title display">Your Prediction Slip</h2>
+    <p class="subtext">Check the details below — once submitted, entries lock until the Final is played.</p>
+
+    <div class="ticket">
+      <div class="ticket-head">
+        <div class="t1">Predict &amp; Win · 2026</div>
+        <div class="t2" id="rv-id">#AXTX-0000</div>
+      </div>
+      <div class="ticket-body">
+        <div class="ticket-row"><div class="k">Name</div><div class="v" id="rv-name">—</div></div>
+        <div class="ticket-row"><div class="k">Department</div><div class="v" id="rv-dept">—</div></div>
+        <div class="ticket-row"><div class="k">Office</div><div class="v" id="rv-country">—</div></div>
+        <div class="ticket-row"><div class="k">Final winner</div><div class="v" id="rv-final">—</div></div>
+        <div class="ticket-row"><div class="k">Final score</div><div class="v" id="rv-score">—</div></div>
+        <div class="ticket-row"><div class="k">Golden Boot</div><div class="v" id="rv-boot">—</div></div>
+        <div class="ticket-row"><div class="k">Bronze winner</div><div class="v" id="rv-bronze">—</div></div>
+      </div>
+      <div class="perf"></div>
+    </div>
+
+    <div class="terms-check">
+      <label>
+        <input type="checkbox" id="agree-terms" onchange="toggleSubmit()">
+        <span>I agree to the <button type="button" class="link-btn" onclick="toggleTerms(true)">Terms &amp; Conditions</button></span>
+      </label>
+    </div>
+
+    <button class="cta" id="submit-btn" style="width:100%" onclick="submitEntry()" disabled>Submit Prediction →</button>
+    <button class="cta ghost" style="width:100%; margin-top:10px;" onclick="goTo('predictFinal')">← Edit my picks</button>
+  </div>
+</section>
+
+<!-- ============ SUCCESS ============ -->
+<section id="success" class="screen">
+  <div>
+    <div class="check">✓</div>
+    <div class="eyebrow">Entry Locked</div>
+    <h2 class="title display" style="margin-top:8px;">You're In The Draw</h2>
+    <p class="subtext" style="max-width:420px;">Your prediction is verified and locked in. Results are confirmed after the Final on Sun 19 Jul — winners across all three categories will be announced org-wide the same week.</p>
+    <div class="entry-id mono" id="final-id">#AXTX-0000</div>
+    <div class="subtext" style="margin-top:0;">Save this ID for the prize draw.</div>
+    <button class="cta ghost" onclick="location.reload()">Start Over (Demo)</button>
+  </div>
+</section>
+
+<!-- ============ TERMS MODAL ============ -->
+<div class="modal-overlay" id="terms-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="eyebrow">Contest Rules</div>
+      <button class="modal-close" onclick="toggleTerms(false)">✕</button>
+    </div>
+    <h3 class="display" style="font-size:20px;margin:8px 0 14px;">Terms &amp; Conditions</h3>
+    <div class="modal-body">
+      <p><b>Eligibility:</b> Open to all full-time Analytix Group employees across the UAE, Saudi Arabia, Qatar and India offices. One entry per employee, verified by email.</p>
+      <p><b>Entry window:</b> Predictions open once the quarterfinals finish and lock permanently at Semifinal 1 kickoff. No edits or late entries after lock.</p>
+      <p><b>Verification:</b> Entries are validated by a one-time email code. Duplicate, proxy, or unverified entries are void and excluded from the draw.</p>
+      <p><b>Prizes:</b> Final Prediction — $100 USD for the closest scoreline. Golden Boot — $50 USD, split equally among all employees who picked the top scorer. Bronze Medal Match — $50 USD.</p>
+      <p><b>Tiebreakers:</b> If more than one entry matches a result exactly, that category's prize is split equally among the matching entries.</p>
+      <p><b>Payout:</b> Winners are announced org-wide after the Final on 19 Jul, with prizes processed by HR within 10 working days.</p>
+      <p><b>General:</b> This is an internal engagement activity with no entry fee. Analytix Group's decision on all results and winners is final.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const state = {};
+
+  function toggleTerms(show){
+    document.getElementById('terms-modal').classList.toggle('active', show);
+  }
+
+  function toggleSubmit(){
+    document.getElementById('submit-btn').disabled = !document.getElementById('agree-terms').checked;
+  }
+
+  function setupOtpBoxes(){
+    const boxes = Array.from(document.querySelectorAll('.otp-box'));
+    boxes.forEach((box, i) => {
+      box.addEventListener('input', () => {
+        box.value = box.value.replace(/[^0-9]/g, '');
+        if(box.value.length === 1 && boxes[i+1]){ boxes[i+1].focus(); }
+      });
+      box.addEventListener('keydown', (e) => {
+        if(e.key === 'Backspace' && box.value === '' && boxes[i-1]){ boxes[i-1].focus(); }
+      });
+    });
+  }
+  setupOtpBoxes();
+
+  function goTo(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0,0);
+  }
+
+  function sendOtp(){
+    const name = document.getElementById('f-name').value.trim();
+    const email = document.getElementById('f-email').value.trim();
+    if(!name || !email){ alert('Please add your name and work email to continue.'); return; }
+    state.name = name;
+    state.email = email;
+    state.mobile = document.getElementById('f-code').value + ' ' + document.getElementById('f-mobile').value;
+    state.country = document.getElementById('f-country').value;
+    state.dept = document.getElementById('f-dept').value;
+    document.getElementById('verify-email').textContent = email;
+    goTo('verify');
+  }
+
+  function pickTeam(screen, code, el){
+    el.parentElement.querySelectorAll('.team-card').forEach(c=>c.classList.remove('selected'));
+    el.classList.add('selected');
+    if(screen === 'predictFinal'){
+      state.finalWinner = code;
+      const label = {'FRA':'France','ESP':'Spain','ENG':'England','ARG':'Argentina'}[code];
+      document.getElementById('final-nameA').textContent = label + ' (your pick)';
+      document.getElementById('final-nameB').textContent = 'Opponent';
+    }
+    if(screen === 'predictBronze'){
+      state.bronzeWinner = code;
+    }
+  }
+
+  function goFinalNext(){
+    if(!state.finalWinner){
+      alert('Pick a team to win the Final before continuing.');
+      return;
+    }
+    const total = (state.scoreA||0) + (state.scoreB||0);
+    if(total === 0){
+      alert('Add a scoreline for the Final before continuing — use the + buttons, a prediction can\'t stay at 0-0.');
+      return;
+    }
+    goTo('predictBoot');
+  }
+
+  function step(id, dir){
+    const el = document.getElementById(id);
+    let v = parseInt(el.textContent,10);
+    v = Math.max(0, Math.min(19, v+dir));
+    el.textContent = v;
+    el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+    if(id==='final-scoreA') state.scoreA = v;
+    if(id==='final-scoreB') state.scoreB = v;
+  }
+
+  function pickPlayer(el, name){
+    document.querySelectorAll('#boot-list .player-card').forEach(c=>c.classList.remove('selected'));
+    el.classList.add('selected');
+    state.goldenBoot = name;
+    document.getElementById('boot-other').value = '';
+  }
+
+  function fillReview(){
+    const teamLabel = {'FRA':'France','ESP':'Spain','ENG':'England','ARG':'Argentina'};
+    const otherBoot = document.getElementById('boot-other').value.trim();
+    if(otherBoot) state.goldenBoot = otherBoot;
+
+    const id = 'AXTX-' + Math.floor(1000 + Math.random()*8999);
+    state.ticketId = '#' + id;
+
+    document.getElementById('rv-id').textContent = state.ticketId;
+    document.getElementById('rv-name').textContent = state.name || '—';
+    document.getElementById('rv-dept').textContent = state.dept || '—';
+    document.getElementById('rv-country').textContent = state.country || '—';
+    document.getElementById('rv-final').textContent = teamLabel[state.finalWinner] || '—';
+    document.getElementById('rv-score').textContent = (state.scoreA!==undefined && state.scoreB!==undefined) ? (state.scoreA+' – '+state.scoreB) : '—';
+    document.getElementById('rv-boot').textContent = state.goldenBoot || '—';
+    document.getElementById('rv-bronze').textContent = teamLabel[state.bronzeWinner] || '—';
+  }
+
+  function submitEntry(){
+    document.getElementById('final-id').textContent = state.ticketId || '#AXTX-0000';
+    goTo('success');
+  }
+
+  // live countdown to Semifinal 1 kickoff — Tue 14 Jul 2026, 15:00 ET (19:00 UTC)
+  function tickCountdown(){
+    const target = new Date('2026-07-14T19:00:00Z').getTime();
+    const now = Date.now();
+    let diff = target - now;
+    if(diff < 0) diff = 0;
+    const d = Math.floor(diff/86400000);
+    const h = Math.floor((diff%86400000)/3600000);
+    const m = Math.floor((diff%3600000)/60000);
+    const s = Math.floor((diff%60000)/1000);
+    document.getElementById('cd-d').textContent = String(d).padStart(2,'0');
+    document.getElementById('cd-h').textContent = String(h).padStart(2,'0');
+    document.getElementById('cd-m').textContent = String(m).padStart(2,'0');
+    document.getElementById('cd-s').textContent = String(s).padStart(2,'0');
+  }
+  tickCountdown();
+  setInterval(tickCountdown, 1000);
+</script>
+</body>
+</html>
